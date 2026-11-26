@@ -9,13 +9,35 @@
 #include "MyBMP180.h"
 #include "MyDisplay.h"
 
+#include "wiring_private.h"
+
 #include "UTILS.h"
 
-MyDisplay display;
+
 
 MyMPU6050 mpu;
 MyCompass compass;
 MyBMP180 bmp;
+
+TwoWire myWire(
+  &sercom0, 
+  4,  // SDA A3
+  5   // SCL A4
+);
+
+SPIClassSAMD mySPI(
+    &sercom1,
+    12,  // MISO
+    13,  // SCK
+    11,  // MOSI
+    SPI_PAD_0_SCK_1,
+    SERCOM_RX_PAD_3
+);
+
+MyDisplay display = MyDisplay(mySPI);
+
+// SPIClassSAMD mySPI(&sercom1, 12, 13, 11, SPI_PAD_0_SCK_1, SERCOM_RX_PAD_3);
+// SPIClass mySPI(&sercom1, 12, 13, 11, SPI_PAD_0_SCK_1, SERCOM_RX_PAD_3);
 
 RF24 radio(9, 10); // CE, CSN
 uint8_t buffer[32]; 
@@ -39,20 +61,43 @@ void setup() {
   pinMode(BTN_E, INPUT_PULLUP);
   pinMode(BTN_F, INPUT_PULLUP);
 
-  // Serial.begin(115200);
-  Serial.begin(9600);
+  LEGIT_SERIAL.begin(115200);
+  // LEGIT_SERIAL.begin(9600);
+  delay(2000);
+  LEGIT_SERIAL.println(F("Transmitter Starting..."));
 
-  display.initialize();
+  mySPI.begin();
 
-  mpu.initialize(); // has to go first, contains I2C bypass
-  compass.initialize();
-  bmp.initialize();
+  pinPeripheral(11, PIO_SERCOM); // MOSI
+  pinPeripheral(12, PIO_SERCOM); // MISO
+  pinPeripheral(13, PIO_SERCOM); // SCK
+
+  myWire.begin();
+
+  pinPeripheral(4, PIO_SERCOM);
+  pinPeripheral(5, PIO_SERCOM);
+
+  LEGIT_SERIAL.println(F("BEIFORE DISPLAY INITIALIZE"));
+  display.initialize();  
+  display.message(F("DISPLAY TEST"));
+
+  LEGIT_SERIAL.println("BEIFORE MPU INITIALIZE");
+
+  mpu.initialize(myWire); // has to go first, contains I2C bypass
+  LEGIT_SERIAL.println("BEIFORE COMPASS INITIALIZE");
+  compass.initialize(myWire);
+  LEGIT_SERIAL.println("BEIFORE BMP INITIALIZE");
+  bmp.initialize(myWire);
   // initializeQMC5883L(compass);
   // initializeBMP180(bmp);
 
+  mpu.initialize(myWire);
+  compass.initialize(myWire);
+  bmp.initialize(myWire);
 
-  if (!radio.begin()) {
-    display.message(F("FAILED TO INITIALIZE RADIO! CHECK HARDWARE!"));
+  if (!radio.begin(&mySPI)) {
+    LEGIT_SERIAL.println(F("FAILED TO INITIALIZE RADIO! CHECK HARDWARE!"));
+    // display.message(F("FAILED TO INITIALIZE RADIO! CHECK HARDWARE!"));
     while (1); 
   }
 
@@ -177,9 +222,9 @@ void loop() {
         if (header.DataType != DATA_TYPE::CONT_RADAR_DATA_RX) break;
         RadarData data = ReadRadarDataFromBuffer(buffer);
         for (int i = 0; i < 28; i+=2) {
-          Serial.print(data.samples[i]);
-          Serial.print(",");
-          Serial.println(data.samples[i+1]);
+          LEGIT_SERIAL.print(data.samples[i]);
+          LEGIT_SERIAL.print(",");
+          LEGIT_SERIAL.println(data.samples[i+1]);
         }
         display.message("CONT RADAR MODE");
         delay(15);
@@ -196,7 +241,7 @@ void loop() {
   LoadHeader(buffer, header);
   LoadBufferWithButtonsData(buffer, btns_data);
 
-  // Serial.print(F("Sending data to RX... With transmission ID:")); Serial.println(transmissionID);
+  // LEGIT_SERIAL.print(F("Sending data to RX... With transmission ID:")); LEGIT_SERIAL.println(transmissionID);
   // DisplayData(buffer);
   bool success = radio.write(buffer, sizeof(buffer));
 
@@ -206,17 +251,17 @@ void loop() {
     if (radio.isAckPayloadAvailable()) {
       radio.read(&buffer, sizeof(buffer));
       header = ReadHeader(buffer);
-      // Serial.println(F("Success! Ack payload received: "));
+      // LEGIT_SERIAL.println(F("Success! Ack payload received: "));
       // DisplayData(buffer);
     }
     else {
-      // Serial.println(F("Success, but no ACK payload returned."));
+      // LEGIT_SERIAL.println(F("Success, but no ACK payload returned."));
     }
   } 
   else {
-    // Serial.println(F("Delivery failed (No ACK received at all)."));
+    // LEGIT_SERIAL.println(F("Delivery failed (No ACK received at all)."));
   }
 
-  // Serial.print(F("Free RAM: ")); Serial.println(freeRam());
+  // LEGIT_SERIAL.print(F("Free RAM: ")); LEGIT_SERIAL.println(freeRam());
 
 }

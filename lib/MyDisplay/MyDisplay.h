@@ -9,8 +9,8 @@
 #include "MyMPU6050.h"
 #include "MyBMP180.h"
 
-#define DC A3
-#define CE A2
+#define DC A5 // GREEN
+#define CE A2 // YELLOW
 #define RST 8
 
 class MyDisplay {
@@ -18,7 +18,7 @@ class MyDisplay {
         Adafruit_PCD8544 _base;
 
     public:
-        MyDisplay() : _base(DC, CE, RST) {};
+        MyDisplay(SPIClassSAMD& SPI) : _base(DC, CE, RST, &SPI) {};
         void initialize();
         void displayButtons(ButtonsData& data);
         void displayGyro(MPU6050Data& data, bool& TX_screen);

@@ -1,11 +1,11 @@
 #include "MyBMP180.h"
 
-void MyBMP180::initialize() {
-  if (!this->_base.begin()) {
-    Serial.println(F("Failed to find BMP180 chip"));
+void MyBMP180::initialize(TwoWire &wire) {
+  if (!this->_base.begin(BMP085_ULTRAHIGHRES, &wire)) {
+    LEGIT_SERIAL.println(F("Failed to find BMP180 chip"));
     while (1);
   }
-  // Serial.println(F("BMP180 Found!"));
+  LEGIT_SERIAL.println(F("BMP180 Found!"));
 }
 
 BMP180Data MyBMP180::readBMP180FromSensor() {

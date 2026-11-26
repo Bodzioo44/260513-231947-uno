@@ -1,12 +1,13 @@
 #include "MyMPU6050.h"
 
 
-void MyMPU6050::initialize() {
-  if (!this->_base.begin()) {
-    Serial.println(F("Failed to find MPU6050 chip"));
+
+void MyMPU6050::initialize(TwoWire &wire) {
+  if (!this->_base.begin(MPU6050_I2CADDR_DEFAULT, &wire)) {
+    LEGIT_SERIAL.println(F("Failed to find MPU6050 chip"));
     while (1);
   }
-  // Serial.println(F("MPU6050 Found!"));
+  LEGIT_SERIAL.println(F("MPU6050 Found!"));
 
   this->_base.setI2CBypass(true);
 
@@ -17,7 +18,7 @@ void MyMPU6050::initialize() {
 }
 
 void MyMPU6050::calibrate() {
-  Serial.println(F("Starting mpu6050 calibration..."));
+  LEGIT_SERIAL.println(F("Starting mpu6050 calibration..."));
   float AxOffset = 0, AyOffset = 0, AzOffset = 0;
   float GxOffset = 0, GyOffset = 0, GzOffset = 0;
 
@@ -50,13 +51,13 @@ void MyMPU6050::calibrate() {
 
 
 
-  Serial.println(F("Calibration complete!"));
-  Serial.print(F("AxOffset: ")); Serial.println(AxOffset);
-  Serial.print(F("AyOffset: ")); Serial.println(AyOffset);
-  Serial.print(F("AzOffset: ")); Serial.println(AzOffset);
-  Serial.print(F("GxOffset: ")); Serial.println(GxOffset);
-  Serial.print(F("GyOffset: ")); Serial.println(GyOffset);
-  Serial.print(F("GzOffset: ")); Serial.println(GzOffset);
+  LEGIT_SERIAL.println(F("Calibration complete!"));
+  LEGIT_SERIAL.print(F("AxOffset: ")); LEGIT_SERIAL.println(AxOffset);
+  LEGIT_SERIAL.print(F("AyOffset: ")); LEGIT_SERIAL.println(AyOffset);
+  LEGIT_SERIAL.print(F("AzOffset: ")); LEGIT_SERIAL.println(AzOffset);
+  LEGIT_SERIAL.print(F("GxOffset: ")); LEGIT_SERIAL.println(GxOffset);
+  LEGIT_SERIAL.print(F("GyOffset: ")); LEGIT_SERIAL.println(GyOffset);
+  LEGIT_SERIAL.print(F("GzOffset: ")); LEGIT_SERIAL.println(GzOffset);
 }
 
 MPU6050Data MyMPU6050::readMPU6050FromSensor() {
@@ -69,9 +70,9 @@ MPU6050Data MyMPU6050::readMPU6050FromSensor() {
   // float AyOffset = -0.065f;
   // float AzOffset = +1.45f;
 
-  // Serial.print("Raw Ax: "); Serial.println(a.acceleration.x);
-  // Serial.print("Raw Ay: "); Serial.println(a.acceleration.y);
-  // Serial.print("Raw Az: "); Serial.println(a.acceleration.z);
+  // LEGIT_SERIAL.print("Raw Ax: "); LEGIT_SERIAL.println(a.acceleration.x);
+  // LEGIT_SERIAL.print("Raw Ay: "); LEGIT_SERIAL.println(a.acceleration.y);
+  // LEGIT_SERIAL.print("Raw Az: "); LEGIT_SERIAL.println(a.acceleration.z);
 
   data.Ax = a.acceleration.x + this->_calibrationData.Ax;
   data.Ay = a.acceleration.y + this->_calibrationData.Ay;
@@ -111,12 +112,12 @@ void MyMPU6050::loadMPU6050ToBuffer(MPU6050Data& data, uint8_t* buffer) {
 void MyMPU6050::print() {
   MPU6050Data data = readMPU6050FromSensor();
 
-  Serial.println("MPU6050 Data: ");
-  Serial.print("Ax: "); Serial.println(data.Ax);
-  Serial.print("Ay: "); Serial.println(data.Ay);  
-  Serial.print("Az: "); Serial.println(data.Az);
-  Serial.print("Gx: "); Serial.println(data.Gx);
-  Serial.print("Gy: "); Serial.println(data.Gy);
-  Serial.print("Gz: "); Serial.println(data.Gz);
-  Serial.println("");
+  LEGIT_SERIAL.println("MPU6050 Data: ");
+  LEGIT_SERIAL.print("Ax: "); LEGIT_SERIAL.println(data.Ax);
+  LEGIT_SERIAL.print("Ay: "); LEGIT_SERIAL.println(data.Ay);  
+  LEGIT_SERIAL.print("Az: "); LEGIT_SERIAL.println(data.Az);
+  LEGIT_SERIAL.print("Gx: "); LEGIT_SERIAL.println(data.Gx);
+  LEGIT_SERIAL.print("Gy: "); LEGIT_SERIAL.println(data.Gy);
+  LEGIT_SERIAL.print("Gz: "); LEGIT_SERIAL.println(data.Gz);
+  LEGIT_SERIAL.println("");
 }

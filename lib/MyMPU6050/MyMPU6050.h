@@ -21,7 +21,7 @@ class MyMPU6050{
 
     public:
         MyMPU6050() : _base() {};
-        void initialize();
+        void initialize(TwoWire &wire);
         MPU6050Data readMPU6050FromSensor();
         MPU6050Data readMPU6050FromBuffer(uint8_t* buffer);
         void loadMPU6050ToBuffer(MPU6050Data& data, uint8_t* buffer);

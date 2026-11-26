@@ -89,7 +89,7 @@ int SpecialRadarScan(Servo servo, int angle) {
 
 }
 
-RadarData RadarScan(Servo servo, uint8_t samples = RADARSAMPLES) {
+RadarData RadarScan(Servo servo, uint8_t samples) {
   int total_range = RADARANGLE;
   int bottom_range = (180-total_range)/2+RADAROFFSET;
   int top_range = total_range+bottom_range;
@@ -102,18 +102,18 @@ RadarData RadarScan(Servo servo, uint8_t samples = RADARSAMPLES) {
 
   servo.write(bottom_range);
 
-  // Serial.print("Skan od: "); Serial.println(bottom_range);
-  // Serial.print("Skan do: "); Serial.println(top_range);
-  // Serial.print("Skan co: "); Serial.println(total_range/samples);
+  // LEGIT_SERIAL.print("Skan od: "); LEGIT_SERIAL.println(bottom_range);
+  // LEGIT_SERIAL.print("Skan do: "); LEGIT_SERIAL.println(top_range);
+  // LEGIT_SERIAL.print("Skan co: "); LEGIT_SERIAL.println(total_range/samples);
   int skok = RADARANGLE/RADARSAMPLES;
 
   for (int i = 0; i < RADARSAMPLES; i++) {
     servo.write(bottom_range+skok*i); 
     delay(delay_val);        
-    //Serial.println(pos);      
+    //LEGIT_SERIAL.println(pos);      
     pomiar = GetDistance();
     if (pomiar < 0 || pomiar > 150) {pomiar = 150;}
-    Serial.print("Pomiar nr: "); Serial.print(i); Serial.print(", odleglosc cm: "); Serial.println(pomiar);
+    LEGIT_SERIAL.print("Pomiar nr: "); LEGIT_SERIAL.print(i); LEGIT_SERIAL.print(", odleglosc cm: "); LEGIT_SERIAL.println(pomiar);
     data.samples[i] = pomiar;
   }
 
@@ -135,12 +135,12 @@ int GetDistance() {
 }
 
 void DisplayData(uint8_t* buffer) {
-  Serial.println(F("Buffer contents:"));
+  LEGIT_SERIAL.println(F("Buffer contents:"));
   for (int i = 0; i < 32; i++) {
-    Serial.print((int)buffer[i]);
-    Serial.print(", ");
+    LEGIT_SERIAL.print((int)buffer[i]);
+    LEGIT_SERIAL.print(", ");
   }
-  Serial.println();
+  LEGIT_SERIAL.println();
 }
 
 int8_t FloatToUint8(float& value) {

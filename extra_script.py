@@ -5,7 +5,7 @@ current_env = env["PIOENV"]
 
 PORTS = {
     "transmitter": {
-        "windows": "COM4",
+        "windows": "COM9",
         "linux": "/dev/ttyACM0"
     },
     "receiver": {
@@ -23,7 +23,7 @@ else:
 
 target_port = PORTS[current_env][os_key]
 
-env.Replace(UPLOAD_PORT=target_port)
-env.Replace(MONITOR_PORT=target_port)
+# env.Replace(UPLOAD_PORT=target_port)
+# env.Replace(MONITOR_PORT=target_port)
 
 print(f"--> [OS: {os_key.upper()}] | [ENV: {current_env.upper()}] | Target Port -> {target_port}")

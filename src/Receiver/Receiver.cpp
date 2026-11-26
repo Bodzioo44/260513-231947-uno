@@ -54,7 +54,7 @@ int current_index = 0;
 int radar_i = 0;
 
 void setup() {
-  Serial.begin(115200);
+  LEGIT_SERIAL.begin(115200);
 
   pinMode(PWM_left, OUTPUT);
   pinMode(PWM_right, OUTPUT);
@@ -81,7 +81,7 @@ void setup() {
   digitalWrite(SCLK, LOW);
 
   if (!radio.begin()) {
-    Serial.println(F("FAILED TO INITIALIZE RADIO! CHECK HARDWARE!"));
+    LEGIT_SERIAL.println(F("FAILED TO INITIALIZE RADIO! CHECK HARDWARE!"));
     while (1); 
   }
 
@@ -151,12 +151,12 @@ void loop() {
 
   // mpu.print();
   // delay(50);
-  Serial.println("");
-  Serial.println("");
+  LEGIT_SERIAL.println("");
+  LEGIT_SERIAL.println("");
 
   if (radio.available()) {
     radio.read(&buffer, sizeof(buffer));
-    // Serial.println(F("Data received from TX:"));
+    // LEGIT_SERIAL.println(F("Data received from TX:"));
     // DisplayData(buffer);
     last_radio_response = millis();
 
@@ -186,7 +186,7 @@ void loop() {
         break;
       }
       case DATA_TYPE::SPEEEED_DATA_RX: {
-        Serial.println("We are inside SPEEED DATA");
+        LEGIT_SERIAL.println("We are inside SPEEED DATA");
         header.DataType = DATA_TYPE::SPEEEED_DATA_RX;
         SpeedData data = {
           .current_acceleration = current_acceleration,
@@ -201,7 +201,7 @@ void loop() {
       }
       case DATA_TYPE::CALIBRATE_SPEED_RX: {
         header.DataType = DATA_TYPE::CALIBRATE_SPEED_RX;
-        Serial.println("We are inside CALIBRATE SPEEED DATA");
+        LEGIT_SERIAL.println("We are inside CALIBRATE SPEEED DATA");
         if (buttons.ButtonA) {
           LightLEDs(COLOR::RED, COLOR::RED);
           mpu.calibrate();
@@ -238,10 +238,10 @@ void loop() {
         else if (radar_i <= 281) {current_angle--;}
         else {radar_i = 0; current_angle = 20;}
 
-        Serial.print("pomiar: "); Serial.println(pomiar);
-        Serial.print("current angle: "); Serial.println(current_angle);
-        Serial.print("radar i: "); Serial.println(radar_i);
-        Serial.print("current index: "); Serial.println(current_index);
+        LEGIT_SERIAL.print("pomiar: "); LEGIT_SERIAL.println(pomiar);
+        LEGIT_SERIAL.print("current angle: "); LEGIT_SERIAL.println(current_angle);
+        LEGIT_SERIAL.print("radar i: "); LEGIT_SERIAL.println(radar_i);
+        LEGIT_SERIAL.print("current index: "); LEGIT_SERIAL.println(current_index);
 
         radar_i++;
         delay(15);
@@ -258,10 +258,10 @@ void loop() {
     LoadHeader(buffer, header);
     buffer[31] = calculate_CRC8(buffer, sizeof(buffer)-1);
 
-    // Serial.println(F("Sending data to TX (by loading AckPayload)..."));
+    // LEGIT_SERIAL.println(F("Sending data to TX (by loading AckPayload)..."));
     // DisplayData(buffer);
     bool test = radio.writeAckPayload(1, &buffer, sizeof(buffer));
-    // Serial.println(test);
+    // LEGIT_SERIAL.println(test);
   }
 
   // Forward

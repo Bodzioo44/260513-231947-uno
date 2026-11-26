@@ -16,7 +16,7 @@ class MyBMP180 {
         Adafruit_BMP085 _base;
 
     public:
-        void initialize();
+        void initialize(TwoWire &wire);
         BMP180Data readBMP180FromSensor();
         BMP180Data readBMP180FromBuffer(uint8_t* buffer);
         void loadBMP180ToBuffer(BMP180Data& data, uint8_t* buffer);

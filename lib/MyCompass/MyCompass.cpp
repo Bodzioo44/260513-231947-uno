@@ -1,13 +1,13 @@
 #include "MyCompass.h"
 
-void MyCompass::initialize() {
-    this->init();
-    // Serial.println(F("QMC5883L Found!"));
+void MyCompass::initialize(TwoWire &wire) {
+    this->init(wire);
+    LEGIT_SERIAL.println(F("QMC5883L Found!"));
 }
 
 void MyCompass::calibrate() {
-    Serial.println(F("Starting compass calibration..."));
-    Serial.println(F("Spin the compass slowly in all directions for about 10 seconds..."));
+    LEGIT_SERIAL.println(F("Starting compass calibration..."));
+    LEGIT_SERIAL.println(F("Spin the compass slowly in all directions for about 10 seconds..."));
     float minY = 9999, maxY = -9999;
     float minZ = 9999, maxZ = -9999;
 
@@ -30,7 +30,7 @@ void MyCompass::calibrate() {
     amplitude_y = (maxY - minY) / 2.0;
     amplitude_z = (maxZ - minZ) / 2.0;
 
-    Serial.println(F("Calibration complete!"));
+    LEGIT_SERIAL.println(F("Calibration complete!"));
 }
 // #ifdef RX
 CompassData MyCompass::readCompassFromSensor() {
@@ -62,7 +62,7 @@ CompassData MyCompass::readCompassFromSensor() {
 
     data.a = head_degrees;
 
-    Serial.println(F("Heading: ")); Serial.println(data.a);
+    LEGIT_SERIAL.println(F("Heading: ")); LEGIT_SERIAL.println(data.a);
 
     this->getDirection(data.Direction, data.a);
     return data;

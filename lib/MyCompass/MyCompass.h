@@ -16,7 +16,7 @@ struct CompassData {
 class MyCompass: public QMC5883LCompass {
     public:
         MyCompass() : QMC5883LCompass() {};
-        void initialize();
+        void initialize(TwoWire &wire);
         void calibrate();
         CompassData readCompassFromSensor();
         CompassData readCompassFromBuffer(uint8_t* buffer);
